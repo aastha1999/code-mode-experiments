@@ -1,5 +1,7 @@
 .venv/
+.cache/
 __pycache__/
 .pytest_cache/
 *.pyc
 .DS_Store
+*.stderr

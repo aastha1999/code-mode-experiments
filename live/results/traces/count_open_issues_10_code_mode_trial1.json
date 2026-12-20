@@ -1,0 +1,262 @@
+{
+  "record": {
+    "task": "count_open_issues",
+    "approach": "code_mode",
+    "n_tools": 10,
+    "n_issues": 100,
+    "trial": 1,
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0,
+    "thinking_budget": 1024,
+    "input_tokens": 4184,
+    "output_tokens": 354,
+    "reasoning_tokens": 346,
+    "cached_tokens": 0,
+    "tool_use_prompt_tokens": 0,
+    "api_total_tokens": 4884,
+    "estimated_cost_usd": 0.0030052,
+    "round_trips": 6,
+    "tool_calls": 5,
+    "execute_calls": 5,
+    "code_execution_failures": 0,
+    "code_retries": 0,
+    "latency_seconds": 11.093,
+    "model_latency_seconds": 9.689,
+    "sandbox_latency_seconds": 1.093,
+    "correct": true,
+    "stop_reason": "model_finished",
+    "error": ""
+  },
+  "expected": {
+    "open_count": 80,
+    "repo": "acme/widgets"
+  },
+  "final_text": "```json\n{\n  \"repo\": \"acme/widgets\",\n  \"open_count\": 80\n}\n```",
+  "parsed": {
+    "repo": "acme/widgets",
+    "open_count": 80
+  },
+  "programs": [
+    "live/results/programs/count_open_issues_10_code_mode_trial1_1.py",
+    "live/results/programs/count_open_issues_10_code_mode_trial1_2.py",
+    "live/results/programs/count_open_issues_10_code_mode_trial1_3.py",
+    "live/results/programs/count_open_issues_10_code_mode_trial1_4.py",
+    "live/results/programs/count_open_issues_10_code_mode_trial1_5.py"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "usage": {
+        "input_tokens": 228,
+        "output_tokens": 65,
+        "reasoning_tokens": 78,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 371,
+        "estimated_cost_usd": 0.0004259,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "owner = \"acme\"\nrepo = \"widgets\"\ncount = api.count_open_issues(owner, repo)\nresult = {\"repo\": f\"{owner}/{repo}\", \"open_count\": count}\nprint(result)\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": {
+                "repo": "acme/widgets",
+                "open_count": {
+                  "repo": "acme/widgets",
+                  "open_count": 80
+                }
+              },
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "usage": {
+        "input_tokens": 418,
+        "output_tokens": 72,
+        "reasoning_tokens": 100,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 590,
+        "estimated_cost_usd": 0.0005554,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "owner = \"acme\"\nrepo = \"widgets\"\ncount = api.count_open_issues(owner, repo)\nprint(\"count type:\", type(count), count)\nresult = {\"repo\": f\"{owner}/{repo}\", \"open_count\": count}\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": {
+                "repo": "acme/widgets",
+                "open_count": {
+                  "repo": "acme/widgets",
+                  "open_count": 80
+                }
+              },
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "usage": {
+        "input_tokens": 637,
+        "output_tokens": 65,
+        "reasoning_tokens": 54,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 756,
+        "estimated_cost_usd": 0.0004886,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "owner = \"acme\"\nrepo = \"widgets\"\ncount = api.count_open_issues(owner, repo)\nprint(count)\nresult = {\"repo\": f\"{owner}/{repo}\", \"open_count\": count}\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": {
+                "repo": "acme/widgets",
+                "open_count": {
+                  "repo": "acme/widgets",
+                  "open_count": 80
+                }
+              },
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "usage": {
+        "input_tokens": 803,
+        "output_tokens": 60,
+        "reasoning_tokens": 67,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 930,
+        "estimated_cost_usd": 0.0005584,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "owner = \"acme\"\nrepo = \"widgets\"\nc = api.count_open_issues(owner, repo)\nresult = {\"repo\": f\"{owner}/{repo}\", \"open_count\": c}\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": {
+                "repo": "acme/widgets",
+                "open_count": {
+                  "repo": "acme/widgets",
+                  "open_count": 80
+                }
+              },
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "usage": {
+        "input_tokens": 977,
+        "output_tokens": 63,
+        "reasoning_tokens": 34,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1074,
+        "estimated_cost_usd": 0.0005356,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "import json\nowner = \"acme\"\nrepo = \"widgets\"\ncount = api.count_open_issues(owner, repo)\nresult = {\"repo\": f\"{owner}/{repo}\", \"open_count\": count}\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": {
+                "repo": "acme/widgets",
+                "open_count": {
+                  "repo": "acme/widgets",
+                  "open_count": 80
+                }
+              },
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "usage": {
+        "input_tokens": 1121,
+        "output_tokens": 29,
+        "reasoning_tokens": 13,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1163,
+        "estimated_cost_usd": 0.0004413,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "```json\n{\n  \"repo\": \"acme/widgets\",\n  \"open_count\": 80\n}\n```",
+      "tool_calls": []
+    }
+  ]
+}

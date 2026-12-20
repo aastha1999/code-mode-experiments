@@ -1,0 +1,424 @@
+{
+  "record": {
+    "task": "group_old_issues",
+    "approach": "code_mode",
+    "n_tools": 10,
+    "n_issues": 100,
+    "trial": 3,
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0,
+    "thinking_budget": 1024,
+    "input_tokens": 9423,
+    "output_tokens": 377,
+    "reasoning_tokens": 339,
+    "cached_tokens": 0,
+    "tool_use_prompt_tokens": 0,
+    "api_total_tokens": 10139,
+    "estimated_cost_usd": 0.0046169,
+    "round_trips": 8,
+    "tool_calls": 8,
+    "execute_calls": 7,
+    "code_execution_failures": 7,
+    "code_retries": 6,
+    "latency_seconds": 20.21,
+    "model_latency_seconds": 18.326,
+    "sandbox_latency_seconds": 1.57,
+    "correct": false,
+    "stop_reason": "max_rounds",
+    "error": ""
+  },
+  "expected": {
+    "as_of": "2026-12-20",
+    "older_than_days": 30,
+    "repo": "acme/widgets",
+    "groups": [
+      {
+        "assignee": "alice",
+        "count": 7,
+        "issue_numbers": [
+          1,
+          13,
+          37,
+          49,
+          61,
+          73,
+          97
+        ]
+      },
+      {
+        "assignee": "bob",
+        "count": 6,
+        "issue_numbers": [
+          22,
+          34,
+          46,
+          58,
+          82,
+          94
+        ]
+      },
+      {
+        "assignee": "carol",
+        "count": 7,
+        "issue_numbers": [
+          7,
+          19,
+          31,
+          43,
+          67,
+          79,
+          91
+        ]
+      },
+      {
+        "assignee": "unassigned",
+        "count": 7,
+        "issue_numbers": [
+          4,
+          16,
+          28,
+          52,
+          64,
+          76,
+          88
+        ]
+      }
+    ]
+  },
+  "final_text": "",
+  "parsed": null,
+  "programs": [
+    "live/results/programs/group_old_issues_10_code_mode_trial3_1.py",
+    "live/results/programs/group_old_issues_10_code_mode_trial3_2.py",
+    "live/results/programs/group_old_issues_10_code_mode_trial3_3.py",
+    "live/results/programs/group_old_issues_10_code_mode_trial3_4.py",
+    "live/results/programs/group_old_issues_10_code_mode_trial3_5.py",
+    "live/results/programs/group_old_issues_10_code_mode_trial3_6.py",
+    "live/results/programs/group_old_issues_10_code_mode_trial3_7.py"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "usage": {
+        "input_tokens": 315,
+        "output_tokens": 16,
+        "reasoning_tokens": 190,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 521,
+        "estimated_cost_usd": 0.0006095,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "search_tools",
+          "arguments": {
+            "query": "issues"
+          },
+          "result": {
+            "result": {
+              "tools": [
+                {
+                  "name": "github_list_issues",
+                  "description": "List issues in a GitHub repository. Filter by state. Results are paginated and include title, state, created_at, assignee, labels, and body.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "closed",
+                          "all"
+                        ],
+                        "description": "Issue state filter."
+                      },
+                      "page": {
+                        "type": "integer",
+                        "description": "1-based page number."
+                      },
+                      "per_page": {
+                        "type": "integer",
+                        "description": "Page size. Maximum 100."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo",
+                      "state"
+                    ]
+                  }
+                },
+                {
+                  "name": "github_count_open_issues",
+                  "description": "Count open GitHub issues in a repository and return that count.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "usage": {
+        "input_tokens": 797,
+        "output_tokens": 190,
+        "reasoning_tokens": 28,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1015,
+        "estimated_cost_usd": 0.0007841,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "import json\nfrom datetime import datetime, timezone\n\nowner = \"acme\"\nrepo = \"widgets\"\nas_of_str = \"2026-12-20\"\nas_of_date = datetime.strptime(as_of_str, \"%Y-%m-%d\").date()\n\nissues = []\npage = 1\nwhile True:\n    batch = api.list_issues(owner, repo, \"open\", page=page, per_page=100)\n    if not batch:\n        break\n    issues.extend(batch)\n    if len(batch) < 100:\n        break\n    page += 1\n\nprint(f\"Total open issues: {len(issues)}\")\nfor i in issues[:5]:\n    print(i)\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": null,
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "usage": {
+        "input_tokens": 1031,
+        "output_tokens": 23,
+        "reasoning_tokens": 35,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1089,
+        "estimated_cost_usd": 0.0004543,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "import dir\nprint(dir(api))\n"
+          },
+          "result": {
+            "result": {
+              "ok": false,
+              "error": "Traceback (most recent call last):\n  File \"/work/runner.py\", line 21, in <module>\n    exec(source, namespace, namespace)  # noqa: S102 - container-only, not the host\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'dir'\n",
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "usage": {
+        "input_tokens": 1199,
+        "output_tokens": 20,
+        "reasoning_tokens": 22,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1241,
+        "estimated_cost_usd": 0.0004647,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "print(dir(api))\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": null,
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "usage": {
+        "input_tokens": 1257,
+        "output_tokens": 31,
+        "reasoning_tokens": 10,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1298,
+        "estimated_cost_usd": 0.0004796,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "print([x for x in dir(api) if not x.startswith('_')])\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": null,
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "usage": {
+        "input_tokens": 1314,
+        "output_tokens": 26,
+        "reasoning_tokens": 18,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1358,
+        "estimated_cost_usd": 0.0005042,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "import inspect\nprint(inspect.getsource(api))\n"
+          },
+          "result": {
+            "result": {
+              "ok": false,
+              "error": "Traceback (most recent call last):\n  File \"/work/runner.py\", line 21, in <module>\n    exec(source, namespace, namespace)  # noqa: S102 - container-only, not the host\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 2, in <module>\n  File \"/usr/local/lib/python3.12/inspect.py\", line 1285, in getsource\n    lines, lnum = getsourcelines(object)\n                  ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/inspect.py\", line 1267, in getsourcelines\n    lines, lnum = findsource(object)\n                  ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/inspect.py\", line 1078, in findsource\n    file = getsourcefile(object)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/inspect.py\", line 955, in getsourcefile\n    filename = getfile(object)\n               ^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/inspect.py\", line 935, in getfile\n    raise TypeError('module, class, method, function, traceback, frame, or '\nTypeError: module, class, method, function, traceback, frame, or code object was expected, got Api\n",
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "usage": {
+        "input_tokens": 1726,
+        "output_tokens": 31,
+        "reasoning_tokens": 11,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1768,
+        "estimated_cost_usd": 0.0006228,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "print([m for m in dir(api) if not m.startswith('_')])\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": null,
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "usage": {
+        "input_tokens": 1784,
+        "output_tokens": 40,
+        "reasoning_tokens": 25,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1849,
+        "estimated_cost_usd": 0.0006977,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "print(type(api))\nprint([m for m in dir(type(api)) if not m.startswith('_')])\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": null,
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

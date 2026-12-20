@@ -1,0 +1,243 @@
+{
+  "record": {
+    "task": "count_open_issues",
+    "approach": "dynamic_discovery",
+    "n_tools": 10,
+    "n_issues": 100,
+    "trial": 2,
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0,
+    "thinking_budget": 1024,
+    "input_tokens": 2427,
+    "output_tokens": 67,
+    "reasoning_tokens": 168,
+    "cached_tokens": 0,
+    "tool_use_prompt_tokens": 0,
+    "api_total_tokens": 2662,
+    "estimated_cost_usd": 0.0013156,
+    "round_trips": 3,
+    "tool_calls": 2,
+    "execute_calls": 0,
+    "code_execution_failures": 0,
+    "code_retries": 0,
+    "latency_seconds": 3.206,
+    "model_latency_seconds": 2.865,
+    "sandbox_latency_seconds": 0.0,
+    "correct": true,
+    "stop_reason": "model_finished",
+    "error": ""
+  },
+  "expected": {
+    "open_count": 80,
+    "repo": "acme/widgets"
+  },
+  "final_text": "{\n  \"repo\": \"acme/widgets\",\n  \"open_count\": 80\n}",
+  "parsed": {
+    "repo": "acme/widgets",
+    "open_count": 80
+  },
+  "programs": [],
+  "rounds": [
+    {
+      "round": 1,
+      "usage": {
+        "input_tokens": 90,
+        "output_tokens": 16,
+        "reasoning_tokens": 80,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 186,
+        "estimated_cost_usd": 0.000267,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "search_tools",
+          "arguments": {
+            "query": "github"
+          },
+          "result": {
+            "result": {
+              "tools": [
+                {
+                  "name": "github_list_issues",
+                  "description": "List issues in a GitHub repository. Filter by state. Results are paginated and include title, state, created_at, assignee, labels, and body.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "closed",
+                          "all"
+                        ],
+                        "description": "Issue state filter."
+                      },
+                      "page": {
+                        "type": "integer",
+                        "description": "1-based page number."
+                      },
+                      "per_page": {
+                        "type": "integer",
+                        "description": "Page size. Maximum 100."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo",
+                      "state"
+                    ]
+                  }
+                },
+                {
+                  "name": "github_get_issue",
+                  "description": "Fetch a single GitHub issue by its number, including assignee and body.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      },
+                      "number": {
+                        "type": "integer",
+                        "description": "Issue number."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "github_list_comments",
+                  "description": "List comments posted on a GitHub issue.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      },
+                      "number": {
+                        "type": "integer",
+                        "description": "Issue number."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "github_count_open_issues",
+                  "description": "Count open GitHub issues in a repository and return that count.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "usage": {
+        "input_tokens": 1122,
+        "output_tokens": 27,
+        "reasoning_tokens": 36,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1185,
+        "estimated_cost_usd": 0.0004941,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "github_list_issues",
+        "github_get_issue",
+        "github_list_comments",
+        "github_count_open_issues"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "github_count_open_issues",
+          "arguments": {
+            "repo": "widgets",
+            "owner": "acme"
+          },
+          "result": {
+            "result": {
+              "open_count": 80,
+              "repo": "acme/widgets"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "usage": {
+        "input_tokens": 1215,
+        "output_tokens": 24,
+        "reasoning_tokens": 52,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1291,
+        "estimated_cost_usd": 0.0005545,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "github_list_issues",
+        "github_get_issue",
+        "github_list_comments",
+        "github_count_open_issues"
+      ],
+      "model_text": "{\n  \"repo\": \"acme/widgets\",\n  \"open_count\": 80\n}",
+      "tool_calls": []
+    }
+  ]
+}

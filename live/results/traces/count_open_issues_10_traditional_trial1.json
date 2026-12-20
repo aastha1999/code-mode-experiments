@@ -1,0 +1,110 @@
+{
+  "record": {
+    "task": "count_open_issues",
+    "approach": "traditional",
+    "n_tools": 10,
+    "n_issues": 100,
+    "trial": 1,
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0,
+    "thinking_budget": 1024,
+    "input_tokens": 2508,
+    "output_tokens": 51,
+    "reasoning_tokens": 166,
+    "cached_tokens": 0,
+    "tool_use_prompt_tokens": 0,
+    "api_total_tokens": 2725,
+    "estimated_cost_usd": 0.0012948999999999999,
+    "round_trips": 2,
+    "tool_calls": 1,
+    "execute_calls": 0,
+    "code_execution_failures": 0,
+    "code_retries": 0,
+    "latency_seconds": 4.364,
+    "model_latency_seconds": 4.068,
+    "sandbox_latency_seconds": 0.0,
+    "correct": true,
+    "stop_reason": "model_finished",
+    "error": ""
+  },
+  "expected": {
+    "open_count": 80,
+    "repo": "acme/widgets"
+  },
+  "final_text": "{\n  \"repo\": \"acme/widgets\",\n  \"open_count\": 80\n}",
+  "parsed": {
+    "repo": "acme/widgets",
+    "open_count": 80
+  },
+  "programs": [],
+  "rounds": [
+    {
+      "round": 1,
+      "usage": {
+        "input_tokens": 1168,
+        "output_tokens": 27,
+        "reasoning_tokens": 115,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1310,
+        "estimated_cost_usd": 0.0007054,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "github_list_issues",
+        "github_get_issue",
+        "github_list_comments",
+        "github_count_open_issues",
+        "crm_operation_0004",
+        "storage_operation_0005",
+        "chat_operation_0006",
+        "monitor_operation_0007",
+        "deploy_operation_0008",
+        "payroll_operation_0009"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "github_count_open_issues",
+          "arguments": {
+            "owner": "acme",
+            "repo": "widgets"
+          },
+          "result": {
+            "result": {
+              "open_count": 80,
+              "repo": "acme/widgets"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "usage": {
+        "input_tokens": 1340,
+        "output_tokens": 24,
+        "reasoning_tokens": 51,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1415,
+        "estimated_cost_usd": 0.0005895,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "github_list_issues",
+        "github_get_issue",
+        "github_list_comments",
+        "github_count_open_issues",
+        "crm_operation_0004",
+        "storage_operation_0005",
+        "chat_operation_0006",
+        "monitor_operation_0007",
+        "deploy_operation_0008",
+        "payroll_operation_0009"
+      ],
+      "model_text": "{\n  \"repo\": \"acme/widgets\",\n  \"open_count\": 80\n}",
+      "tool_calls": []
+    }
+  ]
+}

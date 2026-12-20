@@ -1,0 +1,3297 @@
+{
+  "record": {
+    "task": "group_old_issues",
+    "approach": "dynamic_discovery",
+    "n_tools": 10,
+    "n_issues": 100,
+    "trial": 1,
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0,
+    "thinking_budget": 1024,
+    "input_tokens": 95688,
+    "output_tokens": 517,
+    "reasoning_tokens": 3930,
+    "cached_tokens": 58034,
+    "tool_use_prompt_tokens": 0,
+    "api_total_tokens": 100135,
+    "estimated_cost_usd": 0.02415472,
+    "round_trips": 7,
+    "tool_calls": 6,
+    "execute_calls": 0,
+    "code_execution_failures": 0,
+    "code_retries": 0,
+    "latency_seconds": 14.317,
+    "model_latency_seconds": 13.96,
+    "sandbox_latency_seconds": 0.0,
+    "correct": true,
+    "stop_reason": "model_finished",
+    "error": ""
+  },
+  "expected": {
+    "as_of": "2026-12-20",
+    "older_than_days": 30,
+    "repo": "acme/widgets",
+    "groups": [
+      {
+        "assignee": "alice",
+        "count": 7,
+        "issue_numbers": [
+          1,
+          13,
+          37,
+          49,
+          61,
+          73,
+          97
+        ]
+      },
+      {
+        "assignee": "bob",
+        "count": 6,
+        "issue_numbers": [
+          22,
+          34,
+          46,
+          58,
+          82,
+          94
+        ]
+      },
+      {
+        "assignee": "carol",
+        "count": 7,
+        "issue_numbers": [
+          7,
+          19,
+          31,
+          43,
+          67,
+          79,
+          91
+        ]
+      },
+      {
+        "assignee": "unassigned",
+        "count": 7,
+        "issue_numbers": [
+          4,
+          16,
+          28,
+          52,
+          64,
+          76,
+          88
+        ]
+      }
+    ]
+  },
+  "final_text": "{\n  \"as_of\": \"2026-12-20\",\n  \"older_than_days\": 30,\n  \"repo\": \"acme/widgets\",\n  \"groups\": [\n    {\n      \"assignee\": \"alice\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        1,\n        13,\n        37,\n        49,\n        61,\n        73,\n        97\n      ]\n    },\n    {\n      \"assignee\": \"bob\",\n      \"count\": 6,\n      \"issue_numbers\": [\n        22,\n        34,\n        46,\n        58,\n        82,\n        94\n      ]\n    },\n    {\n      \"assignee\": \"carol\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        7,\n        19,\n        31,\n        43,\n        67,\n        79,\n        91\n      ]\n    },\n    {\n      \"assignee\": \"unassigned\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        4,\n        16,\n        28,\n        52,\n        64,\n        76,\n        88\n      ]\n    }\n  ]\n}",
+  "parsed": {
+    "as_of": "2026-12-20",
+    "older_than_days": 30,
+    "repo": "acme/widgets",
+    "groups": [
+      {
+        "assignee": "alice",
+        "count": 7,
+        "issue_numbers": [
+          1,
+          13,
+          37,
+          49,
+          61,
+          73,
+          97
+        ]
+      },
+      {
+        "assignee": "bob",
+        "count": 6,
+        "issue_numbers": [
+          22,
+          34,
+          46,
+          58,
+          82,
+          94
+        ]
+      },
+      {
+        "assignee": "carol",
+        "count": 7,
+        "issue_numbers": [
+          7,
+          19,
+          31,
+          43,
+          67,
+          79,
+          91
+        ]
+      },
+      {
+        "assignee": "unassigned",
+        "count": 7,
+        "issue_numbers": [
+          4,
+          16,
+          28,
+          52,
+          64,
+          76,
+          88
+        ]
+      }
+    ]
+  },
+  "programs": [],
+  "rounds": [
+    {
+      "round": 1,
+      "usage": {
+        "input_tokens": 177,
+        "output_tokens": 17,
+        "reasoning_tokens": 453,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 647,
+        "estimated_cost_usd": 0.0012281,
+        "thoughts_included_in_api_total": true
+      },
+      "finish_reason": "FinishReason.STOP",
+      "exposed_tools": [
+        "search_tools"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "search_tools",
+          "arguments": {
+            "query": "github issues"
+          },
+          "result": {
+            "result": {
+              "tools": [
+                {
+                  "name": "github_list_issues",
+                  "description": "List issues in a GitHub repository. Filter by state. Results are paginated and include title, state, created_at, assignee, labels, and body.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "closed",
+                          "all"
+                        ],
+                        "description": "Issue state filter."
+                      },
+                      "page": {
+                        "type": "integer",
+                        "description": "1-based page number."
+                      },
+                      "per_page": {
+                        "type": "integer",
+                        "description": "Page size. Maximum 100."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo",
+                      "state"
+                    ]
+                  }
+                },
+                {
+                  "name": "github_count_open_issues",
+                  "description": "Count open GitHub issues in a repository and return that count.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "usage": {
+        "input_tokens": 1187,
+        "output_tokens": 31,
+        "reasoning_tokens": 23,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1241,
+        "estimated_cost_usd": 0.0004911,
+        "thoughts_included_in_api_total": true
+      },
+      "finish_reason": "FinishReason.STOP",
+      "exposed_tools": [
+        "search_tools",
+        "github_list_issues",
+        "github_count_open_issues"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "github_list_issues",
+          "arguments": {
+            "repo": "widgets",
+            "state": "open",
+            "owner": "acme"
+          },
+          "result": {
+            "result": [
+              {
+                "number": 1,
+                "title": "Issue 1: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 2,
+                "title": "Issue 2: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 3,
+                "title": "Issue 3: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 4,
+                "title": "Issue 4: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 6,
+                "title": "Issue 6: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 7,
+                "title": "Issue 7: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 8,
+                "title": "Issue 8: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 9,
+                "title": "Issue 9: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 11,
+                "title": "Issue 11: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 12,
+                "title": "Issue 12: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 13,
+                "title": "Issue 13: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 14,
+                "title": "Issue 14: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 16,
+                "title": "Issue 16: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 17,
+                "title": "Issue 17: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 18,
+                "title": "Issue 18: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 19,
+                "title": "Issue 19: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 21,
+                "title": "Issue 21: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 22,
+                "title": "Issue 22: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 23,
+                "title": "Issue 23: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 24,
+                "title": "Issue 24: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 26,
+                "title": "Issue 26: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 27,
+                "title": "Issue 27: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 28,
+                "title": "Issue 28: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 29,
+                "title": "Issue 29: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 31,
+                "title": "Issue 31: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 32,
+                "title": "Issue 32: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 33,
+                "title": "Issue 33: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 34,
+                "title": "Issue 34: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 36,
+                "title": "Issue 36: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 37,
+                "title": "Issue 37: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 38,
+                "title": "Issue 38: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 39,
+                "title": "Issue 39: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 41,
+                "title": "Issue 41: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 42,
+                "title": "Issue 42: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 43,
+                "title": "Issue 43: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 44,
+                "title": "Issue 44: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 46,
+                "title": "Issue 46: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 47,
+                "title": "Issue 47: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 48,
+                "title": "Issue 48: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 49,
+                "title": "Issue 49: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 51,
+                "title": "Issue 51: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 52,
+                "title": "Issue 52: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 53,
+                "title": "Issue 53: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 54,
+                "title": "Issue 54: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 56,
+                "title": "Issue 56: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 57,
+                "title": "Issue 57: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 58,
+                "title": "Issue 58: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 59,
+                "title": "Issue 59: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 61,
+                "title": "Issue 61: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 62,
+                "title": "Issue 62: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 63,
+                "title": "Issue 63: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 64,
+                "title": "Issue 64: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 66,
+                "title": "Issue 66: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 67,
+                "title": "Issue 67: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 68,
+                "title": "Issue 68: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 69,
+                "title": "Issue 69: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 71,
+                "title": "Issue 71: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 72,
+                "title": "Issue 72: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 73,
+                "title": "Issue 73: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 74,
+                "title": "Issue 74: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 76,
+                "title": "Issue 76: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 77,
+                "title": "Issue 77: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 78,
+                "title": "Issue 78: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 79,
+                "title": "Issue 79: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 81,
+                "title": "Issue 81: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 82,
+                "title": "Issue 82: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 83,
+                "title": "Issue 83: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 84,
+                "title": "Issue 84: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 86,
+                "title": "Issue 86: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 87,
+                "title": "Issue 87: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 88,
+                "title": "Issue 88: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 89,
+                "title": "Issue 89: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 91,
+                "title": "Issue 91: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 92,
+                "title": "Issue 92: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 93,
+                "title": "Issue 93: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 94,
+                "title": "Issue 94: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 96,
+                "title": "Issue 96: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 97,
+                "title": "Issue 97: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 98,
+                "title": "Issue 98: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 99,
+                "title": "Issue 99: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "usage": {
+        "input_tokens": 10630,
+        "output_tokens": 27,
+        "reasoning_tokens": 86,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 10743,
+        "estimated_cost_usd": 0.0034715,
+        "thoughts_included_in_api_total": true
+      },
+      "finish_reason": "FinishReason.STOP",
+      "exposed_tools": [
+        "search_tools",
+        "github_list_issues",
+        "github_count_open_issues"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "github_count_open_issues",
+          "arguments": {
+            "owner": "acme",
+            "repo": "widgets"
+          },
+          "result": {
+            "result": {
+              "open_count": 80,
+              "repo": "acme/widgets"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "usage": {
+        "input_tokens": 10773,
+        "output_tokens": 39,
+        "reasoning_tokens": 69,
+        "cached_tokens": 8586,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 10881,
+        "estimated_cost_usd": 0.00118368,
+        "thoughts_included_in_api_total": true
+      },
+      "finish_reason": "FinishReason.STOP",
+      "exposed_tools": [
+        "search_tools",
+        "github_list_issues",
+        "github_count_open_issues"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "github_list_issues",
+          "arguments": {
+            "per_page": 100,
+            "repo": "widgets",
+            "state": "open",
+            "owner": "acme"
+          },
+          "result": {
+            "result": [
+              {
+                "number": 1,
+                "title": "Issue 1: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 2,
+                "title": "Issue 2: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 3,
+                "title": "Issue 3: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 4,
+                "title": "Issue 4: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 6,
+                "title": "Issue 6: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 7,
+                "title": "Issue 7: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 8,
+                "title": "Issue 8: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 9,
+                "title": "Issue 9: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 11,
+                "title": "Issue 11: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 12,
+                "title": "Issue 12: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 13,
+                "title": "Issue 13: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 14,
+                "title": "Issue 14: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 16,
+                "title": "Issue 16: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 17,
+                "title": "Issue 17: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 18,
+                "title": "Issue 18: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 19,
+                "title": "Issue 19: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 21,
+                "title": "Issue 21: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 22,
+                "title": "Issue 22: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 23,
+                "title": "Issue 23: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 24,
+                "title": "Issue 24: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 26,
+                "title": "Issue 26: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 27,
+                "title": "Issue 27: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 28,
+                "title": "Issue 28: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 29,
+                "title": "Issue 29: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 31,
+                "title": "Issue 31: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 32,
+                "title": "Issue 32: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 33,
+                "title": "Issue 33: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 34,
+                "title": "Issue 34: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 36,
+                "title": "Issue 36: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 37,
+                "title": "Issue 37: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 38,
+                "title": "Issue 38: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 39,
+                "title": "Issue 39: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 41,
+                "title": "Issue 41: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 42,
+                "title": "Issue 42: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 43,
+                "title": "Issue 43: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 44,
+                "title": "Issue 44: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 46,
+                "title": "Issue 46: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 47,
+                "title": "Issue 47: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 48,
+                "title": "Issue 48: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 49,
+                "title": "Issue 49: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 51,
+                "title": "Issue 51: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 52,
+                "title": "Issue 52: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 53,
+                "title": "Issue 53: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 54,
+                "title": "Issue 54: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 56,
+                "title": "Issue 56: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 57,
+                "title": "Issue 57: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 58,
+                "title": "Issue 58: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 59,
+                "title": "Issue 59: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 61,
+                "title": "Issue 61: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 62,
+                "title": "Issue 62: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 63,
+                "title": "Issue 63: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 64,
+                "title": "Issue 64: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 66,
+                "title": "Issue 66: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 67,
+                "title": "Issue 67: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 68,
+                "title": "Issue 68: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 69,
+                "title": "Issue 69: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 71,
+                "title": "Issue 71: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 72,
+                "title": "Issue 72: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 73,
+                "title": "Issue 73: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 74,
+                "title": "Issue 74: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 76,
+                "title": "Issue 76: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 77,
+                "title": "Issue 77: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 78,
+                "title": "Issue 78: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 79,
+                "title": "Issue 79: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 81,
+                "title": "Issue 81: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 82,
+                "title": "Issue 82: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 83,
+                "title": "Issue 83: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 84,
+                "title": "Issue 84: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 86,
+                "title": "Issue 86: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 87,
+                "title": "Issue 87: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 88,
+                "title": "Issue 88: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 89,
+                "title": "Issue 89: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 91,
+                "title": "Issue 91: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 92,
+                "title": "Issue 92: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 93,
+                "title": "Issue 93: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 94,
+                "title": "Issue 94: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 96,
+                "title": "Issue 96: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 97,
+                "title": "Issue 97: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 98,
+                "title": "Issue 98: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 99,
+                "title": "Issue 99: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "usage": {
+        "input_tokens": 20270,
+        "output_tokens": 43,
+        "reasoning_tokens": 69,
+        "cached_tokens": 10804,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 20382,
+        "estimated_cost_usd": 0.00344392,
+        "thoughts_included_in_api_total": true
+      },
+      "finish_reason": "FinishReason.STOP",
+      "exposed_tools": [
+        "search_tools",
+        "github_list_issues",
+        "github_count_open_issues"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "github_list_issues",
+          "arguments": {
+            "page": 2,
+            "owner": "acme",
+            "repo": "widgets",
+            "state": "open",
+            "per_page": 100
+          },
+          "result": {
+            "result": []
+          }
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "usage": {
+        "input_tokens": 20395,
+        "output_tokens": 39,
+        "reasoning_tokens": 84,
+        "cached_tokens": 18220,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 20518,
+        "estimated_cost_usd": 0.0015066,
+        "thoughts_included_in_api_total": true
+      },
+      "finish_reason": "FinishReason.STOP",
+      "exposed_tools": [
+        "search_tools",
+        "github_list_issues",
+        "github_count_open_issues"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "github_list_issues",
+          "arguments": {
+            "repo": "widgets",
+            "owner": "acme",
+            "per_page": 100,
+            "state": "all"
+          },
+          "result": {
+            "result": [
+              {
+                "number": 1,
+                "title": "Issue 1: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 2,
+                "title": "Issue 2: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 3,
+                "title": "Issue 3: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 4,
+                "title": "Issue 4: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 5,
+                "title": "Issue 5: synthetic defect in module 5",
+                "state": "closed",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 6,
+                "title": "Issue 6: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 7,
+                "title": "Issue 7: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 8,
+                "title": "Issue 8: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 9,
+                "title": "Issue 9: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 10,
+                "title": "Issue 10: synthetic defect in module 10",
+                "state": "closed",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 11,
+                "title": "Issue 11: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 12,
+                "title": "Issue 12: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 13,
+                "title": "Issue 13: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 14,
+                "title": "Issue 14: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 15,
+                "title": "Issue 15: synthetic defect in module 15",
+                "state": "closed",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 16,
+                "title": "Issue 16: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 17,
+                "title": "Issue 17: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 18,
+                "title": "Issue 18: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 19,
+                "title": "Issue 19: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 20,
+                "title": "Issue 20: synthetic defect in module 3",
+                "state": "closed",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 21,
+                "title": "Issue 21: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 22,
+                "title": "Issue 22: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 23,
+                "title": "Issue 23: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 24,
+                "title": "Issue 24: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 25,
+                "title": "Issue 25: synthetic defect in module 8",
+                "state": "closed",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 26,
+                "title": "Issue 26: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 27,
+                "title": "Issue 27: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 28,
+                "title": "Issue 28: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 29,
+                "title": "Issue 29: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 30,
+                "title": "Issue 30: synthetic defect in module 13",
+                "state": "closed",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 31,
+                "title": "Issue 31: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 32,
+                "title": "Issue 32: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 33,
+                "title": "Issue 33: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 34,
+                "title": "Issue 34: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 35,
+                "title": "Issue 35: synthetic defect in module 1",
+                "state": "closed",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 36,
+                "title": "Issue 36: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 37,
+                "title": "Issue 37: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 38,
+                "title": "Issue 38: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 39,
+                "title": "Issue 39: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 40,
+                "title": "Issue 40: synthetic defect in module 6",
+                "state": "closed",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 41,
+                "title": "Issue 41: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 42,
+                "title": "Issue 42: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 43,
+                "title": "Issue 43: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 44,
+                "title": "Issue 44: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 45,
+                "title": "Issue 45: synthetic defect in module 11",
+                "state": "closed",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 46,
+                "title": "Issue 46: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 47,
+                "title": "Issue 47: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 48,
+                "title": "Issue 48: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 49,
+                "title": "Issue 49: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 50,
+                "title": "Issue 50: synthetic defect in module 16",
+                "state": "closed",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 51,
+                "title": "Issue 51: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 52,
+                "title": "Issue 52: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 53,
+                "title": "Issue 53: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 54,
+                "title": "Issue 54: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 55,
+                "title": "Issue 55: synthetic defect in module 4",
+                "state": "closed",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 56,
+                "title": "Issue 56: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 57,
+                "title": "Issue 57: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 58,
+                "title": "Issue 58: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 59,
+                "title": "Issue 59: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 60,
+                "title": "Issue 60: synthetic defect in module 9",
+                "state": "closed",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 61,
+                "title": "Issue 61: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 62,
+                "title": "Issue 62: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 63,
+                "title": "Issue 63: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 64,
+                "title": "Issue 64: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 65,
+                "title": "Issue 65: synthetic defect in module 14",
+                "state": "closed",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 66,
+                "title": "Issue 66: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 67,
+                "title": "Issue 67: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 68,
+                "title": "Issue 68: synthetic defect in module 0",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 69,
+                "title": "Issue 69: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 70,
+                "title": "Issue 70: synthetic defect in module 2",
+                "state": "closed",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 71,
+                "title": "Issue 71: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 72,
+                "title": "Issue 72: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 73,
+                "title": "Issue 73: synthetic defect in module 5",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 74,
+                "title": "Issue 74: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 75,
+                "title": "Issue 75: synthetic defect in module 7",
+                "state": "closed",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 76,
+                "title": "Issue 76: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 77,
+                "title": "Issue 77: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 78,
+                "title": "Issue 78: synthetic defect in module 10",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 79,
+                "title": "Issue 79: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 80,
+                "title": "Issue 80: synthetic defect in module 12",
+                "state": "closed",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 81,
+                "title": "Issue 81: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 82,
+                "title": "Issue 82: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 83,
+                "title": "Issue 83: synthetic defect in module 15",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 84,
+                "title": "Issue 84: synthetic defect in module 16",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 85,
+                "title": "Issue 85: synthetic defect in module 0",
+                "state": "closed",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 86,
+                "title": "Issue 86: synthetic defect in module 1",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 87,
+                "title": "Issue 87: synthetic defect in module 2",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 88,
+                "title": "Issue 88: synthetic defect in module 3",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 89,
+                "title": "Issue 89: synthetic defect in module 4",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 90,
+                "title": "Issue 90: synthetic defect in module 5",
+                "state": "closed",
+                "created_at": "2026-12-10",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 91,
+                "title": "Issue 91: synthetic defect in module 6",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 92,
+                "title": "Issue 92: synthetic defect in module 7",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 93,
+                "title": "Issue 93: synthetic defect in module 8",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 94,
+                "title": "Issue 94: synthetic defect in module 9",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 95,
+                "title": "Issue 95: synthetic defect in module 10",
+                "state": "closed",
+                "created_at": "2026-11-20",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 96,
+                "title": "Issue 96: synthetic defect in module 11",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 97,
+                "title": "Issue 97: synthetic defect in module 12",
+                "state": "open",
+                "created_at": "2026-11-19",
+                "assignee": "alice",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 98,
+                "title": "Issue 98: synthetic defect in module 13",
+                "state": "open",
+                "created_at": "2026-11-20",
+                "assignee": "bob",
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 99,
+                "title": "Issue 99: synthetic defect in module 14",
+                "state": "open",
+                "created_at": "2026-12-10",
+                "assignee": "carol",
+                "labels": [
+                  "enhancement"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              },
+              {
+                "number": 100,
+                "title": "Issue 100: synthetic defect in module 15",
+                "state": "closed",
+                "created_at": "2026-11-19",
+                "assignee": null,
+                "labels": [
+                  "bug"
+                ],
+                "body": "Synthetic issue body used for token measurement. The reporter sees an intermittent failure when loading the dashboard. Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. The assignee should confirm whether this still reproduces after the last deploy. No customer data is included in this fixture."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "usage": {
+        "input_tokens": 32256,
+        "output_tokens": 321,
+        "reasoning_tokens": 3146,
+        "cached_tokens": 20424,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 35723,
+        "estimated_cost_usd": 0.01282982,
+        "thoughts_included_in_api_total": true
+      },
+      "finish_reason": "FinishReason.STOP",
+      "exposed_tools": [
+        "search_tools",
+        "github_list_issues",
+        "github_count_open_issues"
+      ],
+      "model_text": "{\n  \"as_of\": \"2026-12-20\",\n  \"older_than_days\": 30,\n  \"repo\": \"acme/widgets\",\n  \"groups\": [\n    {\n      \"assignee\": \"alice\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        1,\n        13,\n        37,\n        49,\n        61,\n        73,\n        97\n      ]\n    },\n    {\n      \"assignee\": \"bob\",\n      \"count\": 6,\n      \"issue_numbers\": [\n        22,\n        34,\n        46,\n        58,\n        82,\n        94\n      ]\n    },\n    {\n      \"assignee\": \"carol\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        7,\n        19,\n        31,\n        43,\n        67,\n        79,\n        91\n      ]\n    },\n    {\n      \"assignee\": \"unassigned\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        4,\n        16,\n        28,\n        52,\n        64,\n        76,\n        88\n      ]\n    }\n  ]\n}",
+      "tool_calls": []
+    }
+  ]
+}

@@ -1,0 +1,405 @@
+{
+  "record": {
+    "task": "group_old_issues",
+    "approach": "code_mode",
+    "n_tools": 50,
+    "n_issues": 100,
+    "trial": 2,
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0,
+    "thinking_budget": 1024,
+    "input_tokens": 3127,
+    "output_tokens": 815,
+    "reasoning_tokens": 590,
+    "cached_tokens": 0,
+    "tool_use_prompt_tokens": 0,
+    "api_total_tokens": 4532,
+    "estimated_cost_usd": 0.0044506,
+    "round_trips": 3,
+    "tool_calls": 2,
+    "execute_calls": 1,
+    "code_execution_failures": 0,
+    "code_retries": 0,
+    "latency_seconds": 9.368,
+    "model_latency_seconds": 8.85,
+    "sandbox_latency_seconds": 0.197,
+    "correct": true,
+    "stop_reason": "model_finished",
+    "error": ""
+  },
+  "expected": {
+    "as_of": "2026-12-20",
+    "older_than_days": 30,
+    "repo": "acme/widgets",
+    "groups": [
+      {
+        "assignee": "alice",
+        "count": 7,
+        "issue_numbers": [
+          1,
+          13,
+          37,
+          49,
+          61,
+          73,
+          97
+        ]
+      },
+      {
+        "assignee": "bob",
+        "count": 6,
+        "issue_numbers": [
+          22,
+          34,
+          46,
+          58,
+          82,
+          94
+        ]
+      },
+      {
+        "assignee": "carol",
+        "count": 7,
+        "issue_numbers": [
+          7,
+          19,
+          31,
+          43,
+          67,
+          79,
+          91
+        ]
+      },
+      {
+        "assignee": "unassigned",
+        "count": 7,
+        "issue_numbers": [
+          4,
+          16,
+          28,
+          52,
+          64,
+          76,
+          88
+        ]
+      }
+    ]
+  },
+  "final_text": "```json\n{\n  \"as_of\": \"2026-12-20\",\n  \"older_than_days\": 30,\n  \"repo\": \"acme/widgets\",\n  \"groups\": [\n    {\n      \"assignee\": \"alice\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        1,\n        13,\n        37,\n        49,\n        61,\n        73,\n        97\n      ]\n    },\n    {\n      \"assignee\": \"bob\",\n      \"count\": 6,\n      \"issue_numbers\": [\n        22,\n        34,\n        46,\n        58,\n        82,\n        94\n      ]\n    },\n    {\n      \"assignee\": \"carol\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        7,\n        19,\n        31,\n        43,\n        67,\n        79,\n        91\n      ]\n    },\n    {\n      \"assignee\": \"unassigned\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        4,\n        16,\n        28,\n        52,\n        64,\n        76,\n        88\n      ]\n    }\n  ]\n}\n```",
+  "parsed": {
+    "as_of": "2026-12-20",
+    "older_than_days": 30,
+    "repo": "acme/widgets",
+    "groups": [
+      {
+        "assignee": "alice",
+        "count": 7,
+        "issue_numbers": [
+          1,
+          13,
+          37,
+          49,
+          61,
+          73,
+          97
+        ]
+      },
+      {
+        "assignee": "bob",
+        "count": 6,
+        "issue_numbers": [
+          22,
+          34,
+          46,
+          58,
+          82,
+          94
+        ]
+      },
+      {
+        "assignee": "carol",
+        "count": 7,
+        "issue_numbers": [
+          7,
+          19,
+          31,
+          43,
+          67,
+          79,
+          91
+        ]
+      },
+      {
+        "assignee": "unassigned",
+        "count": 7,
+        "issue_numbers": [
+          4,
+          16,
+          28,
+          52,
+          64,
+          76,
+          88
+        ]
+      }
+    ]
+  },
+  "programs": [
+    "live/results/programs/group_old_issues_50_code_mode_trial2_1.py"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "usage": {
+        "input_tokens": 315,
+        "output_tokens": 16,
+        "reasoning_tokens": 176,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 507,
+        "estimated_cost_usd": 0.0005745,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "search_tools",
+          "arguments": {
+            "query": "issue"
+          },
+          "result": {
+            "result": {
+              "tools": [
+                {
+                  "name": "github_list_issues",
+                  "description": "List issues in a GitHub repository. Filter by state. Results are paginated and include title, state, created_at, assignee, labels, and body.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "closed",
+                          "all"
+                        ],
+                        "description": "Issue state filter."
+                      },
+                      "page": {
+                        "type": "integer",
+                        "description": "1-based page number."
+                      },
+                      "per_page": {
+                        "type": "integer",
+                        "description": "Page size. Maximum 100."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo",
+                      "state"
+                    ]
+                  }
+                },
+                {
+                  "name": "github_get_issue",
+                  "description": "Fetch a single GitHub issue by its number, including assignee and body.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      },
+                      "number": {
+                        "type": "integer",
+                        "description": "Issue number."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "github_list_comments",
+                  "description": "List comments posted on a GitHub issue.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      },
+                      "number": {
+                        "type": "integer",
+                        "description": "Issue number."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo",
+                      "number"
+                    ]
+                  }
+                },
+                {
+                  "name": "github_count_open_issues",
+                  "description": "Count open GitHub issues in a repository and return that count.",
+                  "input_schema": {
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "description": "Repository owner."
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "Repository name."
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "repo"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "usage": {
+        "input_tokens": 983,
+        "output_tokens": 473,
+        "reasoning_tokens": 173,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 1629,
+        "estimated_cost_usd": 0.0019099,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "",
+      "tool_calls": [
+        {
+          "name": "execute",
+          "arguments": {
+            "code": "import json\nfrom datetime import datetime\n\nowner = \"acme\"\nrepo = \"widgets\"\nas_of = \"2026-12-20\"\nolder_than_days = 30\n\nissues = []\npage = 1\nwhile True:\n    page_issues = api.list_issues(owner, repo, \"open\", page=page, per_page=100)\n    if not page_issues:\n        break\n    issues.extend(page_issues)\n    page += 1\n\nfiltered_groups = {}\n\nfor issue in issues:\n    age = api.issue_age_days(issue, as_of)\n    if age > older_than_days:\n        assignee = issue.get(\"assignee\")\n        if not assignee:\n            assignee = \"unassigned\"\n        else:\n            # assignee might be a dict or string? Let's check what issue[\"assignee\"] is.\n            if isinstance(assignee, dict):\n                assignee = assignee.get(\"login\") or str(assignee)\n        \n        if assignee not in filtered_groups:\n            filtered_groups[assignee] = []\n        filtered_groups[assignee].append(issue[\"number\"])\n\ngroups = []\nfor assignee, nums in filtered_groups.items():\n    nums.sort()\n    groups.append({\n        \"assignee\": assignee,\n        \"count\": len(nums),\n        \"issue_numbers\": nums\n    })\n\n# Sort groups by assignee, and put unassigned last.\ndef sort_key(g):\n    if g[\"assignee\"] == \"unassigned\":\n        return (1, \"\")\n    return (0, g[\"assignee\"])\n\ngroups.sort(key=sort_key)\n\nresult = {\n    \"as_of\": as_of,\n    \"older_than_days\": older_than_days,\n    \"repo\": f\"{owner}/{repo}\",\n    \"groups\": groups\n}\n\nprint(json.dumps(result, indent=2))\n"
+          },
+          "result": {
+            "result": {
+              "ok": true,
+              "result": {
+                "as_of": "2026-12-20",
+                "older_than_days": 30,
+                "repo": "acme/widgets",
+                "groups": [
+                  {
+                    "assignee": "alice",
+                    "count": 7,
+                    "issue_numbers": [
+                      1,
+                      13,
+                      37,
+                      49,
+                      61,
+                      73,
+                      97
+                    ]
+                  },
+                  {
+                    "assignee": "bob",
+                    "count": 6,
+                    "issue_numbers": [
+                      22,
+                      34,
+                      46,
+                      58,
+                      82,
+                      94
+                    ]
+                  },
+                  {
+                    "assignee": "carol",
+                    "count": 7,
+                    "issue_numbers": [
+                      7,
+                      19,
+                      31,
+                      43,
+                      67,
+                      79,
+                      91
+                    ]
+                  },
+                  {
+                    "assignee": "unassigned",
+                    "count": 7,
+                    "issue_numbers": [
+                      4,
+                      16,
+                      28,
+                      52,
+                      64,
+                      76,
+                      88
+                    ]
+                  }
+                ]
+              },
+              "sandbox": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "usage": {
+        "input_tokens": 1829,
+        "output_tokens": 326,
+        "reasoning_tokens": 241,
+        "cached_tokens": 0,
+        "tool_use_prompt_tokens": 0,
+        "api_total_tokens": 2396,
+        "estimated_cost_usd": 0.0019662,
+        "thoughts_included_in_api_total": true
+      },
+      "exposed_tools": [
+        "search_tools",
+        "execute"
+      ],
+      "model_text": "```json\n{\n  \"as_of\": \"2026-12-20\",\n  \"older_than_days\": 30,\n  \"repo\": \"acme/widgets\",\n  \"groups\": [\n    {\n      \"assignee\": \"alice\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        1,\n        13,\n        37,\n        49,\n        61,\n        73,\n        97\n      ]\n    },\n    {\n      \"assignee\": \"bob\",\n      \"count\": 6,\n      \"issue_numbers\": [\n        22,\n        34,\n        46,\n        58,\n        82,\n        94\n      ]\n    },\n    {\n      \"assignee\": \"carol\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        7,\n        19,\n        31,\n        43,\n        67,\n        79,\n        91\n      ]\n    },\n    {\n      \"assignee\": \"unassigned\",\n      \"count\": 7,\n      \"issue_numbers\": [\n        4,\n        16,\n        28,\n        52,\n        64,\n        76,\n        88\n      ]\n    }\n  ]\n}\n```",
+      "tool_calls": []
+    }
+  ]
+}
