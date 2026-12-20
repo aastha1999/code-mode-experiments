@@ -1,12 +1,12 @@
 # Results
 
-Generated 2026-12-20 11:49 UTC by `python run_experiment.py`. Tokenizer: tiktoken 0.14.0, encoding `cl100k_base`. Python 3.14.3. No language-model API was called.
+Generated 2026-12-20 12:36 UTC by `python run_experiment.py`. Tokenizer: tiktoken 0.14.0, encoding `cl100k_base`. Python 3.14.3. No language-model API was called.
 
 ## What these numbers are
 
 Each row is a token count of a predefined trace over mock GitHub data. The traces are simulated interactions: the tool order and the program text were chosen in advance. The token counts of those concrete strings are measured.
 
-`accounted_tokens` = `prompt_tokens` + `predefined_generation_tokens`. Prompt tokens are strings the trace places in the model context. Predefined generation tokens are strings the trace assumes the model writes (tool-call JSON, and the grouping answer when the model has to compose it). This is not a provider bill. It leaves out reasoning tokens, retries, chat-template framing, cached-prefix discounts, and prices.
+`accounted_tokens` = `prompt_tokens` + `predefined_generation_tokens`. Prompt tokens are strings the trace places in the model context. Predefined generation tokens are strings the trace assumes the model writes (tool-call JSON, and the grouping answer when the model has to compose it). This is not a provider bill. It leaves out reasoning tokens, retries, chat-template framing, cached-prefix discounts, and prices. `accounted_tokens` counts each payload once. It is not the cumulative input of a multi-turn loop that re-sends the growing context on later calls. That distinction is stated again under Limitations.
 
 When a tool's return value is already the task answer, the trace counts that payload once, as text the model reads. It does not also charge a second copy as an assistant message that repeats the answer.
 
@@ -191,6 +191,35 @@ Dynamic discovery accounted tokens above traditional:
 
 None. On this grouping grid, dynamic discovery's accounted total is below traditional in every cell.
 
+## Projected discovery baseline
+
+This baseline is calculated from the dynamic-discovery grouping rows. It is not a fourth trace and it is not in `results/measurements.csv` as its own approach. Full-page `intermediate_data_tokens` are replaced with `intermediate_tokens_needed_fields`. Schema tokens, the discovery response, the search call, the list-call arguments, and the grouped answer stay at their measured values.
+
+`projected = accounted_tokens - intermediate_data_tokens + intermediate_tokens_needed_fields`. The substitution is valid because the full pages occur once, in the prompt.
+
+For each issue count the projected total is the same at every registry size in the grid. Code mode's grouping total is also the same at every registry size. The comparison below is therefore one number per dataset size.
+
+| Issues | Discovery, full pages | Discovery, projected fields | Code mode |
+| --- | --- | --- | --- |
+| 10 | 1,207 | 579 | 767 |
+| 100 | 8,594 | 2,314 | 828 |
+| 500 | 41,502 | 10,102 | 1,042 |
+| 1,000 | 82,604 | 19,804 | 1,308 |
+
+Projected discovery lower than code mode:
+
+- 10 issues: projected discovery 579, code mode 767 (projected discovery lower by 188 tokens)
+
+Code mode lower than projected discovery:
+
+- 100 issues: code mode 828, projected discovery 2,314 (code mode lower by 1,486 tokens)
+- 500 issues: code mode 1,042, projected discovery 10,102 (code mode lower by 9,060 tokens)
+- 1,000 issues: code mode 1,308, projected discovery 19,804 (code mode lower by 18,496 tokens)
+
+At 10 issues the four-field pages are 189 tokens and the grouped answer is 72 tokens. The execute call is 326 tokens at every issue count. At 1,000 issues the four-field pages are 18,625 tokens and the grouped answer is 613 tokens, against that same execute call.
+
+Projected discovery still sends every open issue, reduced to four fields. Code mode sends the grouped answer and the fixed execute call. The ranking between those two totals is the comparison above; it is not assumed.
+
 ## Single-tool task
 
 Task: return the open-issue count for a repository of 100 generated issues. The endpoint returns the answer directly, so intermediate data is zero for every approach. There is no page payload for code mode to filter. The remaining difference is schema size, the discovery response, the search call, and the execute call.
@@ -272,7 +301,7 @@ def code_mode_group(api: IssueAPI) -> dict:
     }
 ```
 
-This source is one handwritten function. It is evidence of how large this program is, not evidence of what a model would emit. A shorter or longer completion would move `execute_call_tokens` by the size of that difference.
+This is one handwritten function, not a standalone program a model generated. The counted source calls `api.list_issues` and reads the harness names `OWNER`, `REPO`, `PER_PAGE`, `AS_OF`, and `OLDER_THAN_DAYS`. The count-task function calls `api.count_open_issues(OWNER, REPO)`. Those helpers and constants are supplied by the runtime. Their definitions are not in the counted source. The token count is the size of this function, not the size of a self-contained script. It is also not evidence of what a model would emit. A shorter or longer completion would move `execute_call_tokens` by the size of that difference.
 
 ## Observations worth using in the article
 
@@ -284,13 +313,15 @@ These follow from the tables above. They describe this fixture and these traces.
 
 3. At 1,000 issues, dropping unused fields would remove 62,800 of the 81,425 page tokens (77.1%). The grouped answer is still 18,012 tokens smaller than that four-field projection. Field selection and in-code aggregation are different savings. This run separates them.
 
-4. On the grouping task, code mode has the lowest accounted total in every cell. On the count task, dynamic discovery is lower than code mode by the same 99 tokens at every registry size, because there is no page payload for the execute call to remove. Traditional is still higher than both inside the requested grid, since 10 tool schemas are already 821 tokens. The flip against traditional appears only if the count-task registry is smaller than the grid. That threshold is calculated in the count-task section from measured schema documents.
+4. Among the three measured traces, code mode has the lowest grouping total in every cell. On the count task, dynamic discovery is lower than code mode by the same 99 tokens at every registry size, because there is no page payload for the execute call to remove. Traditional is still higher than both inside the requested grid, since 10 tool schemas are already 821 tokens. The flip against traditional appears only if the count-task registry is smaller than the grid. That threshold is calculated in the count-task section from measured schema documents.
 
 5. All 75 rows match the same reference objects. That check means the trusted program, the paged trace, and `group_issues` agree. It does not measure whether a model would choose these calls or write this program.
 
 ## Limitations
 
+- `accounted_tokens` counts each payload once. It is not cumulative input tokens across multiple model invocations. In a real loop the registry and earlier pages remain in the context and are sent again on every later call. A trace with schema tokens S and successive page sizes p1, p2, ... would then send about S on the first call, S+p1 on the next, S+p1+p2 after that, and so on. This repository does not add those repeated prefixes. The published total is the sum of the distinct payloads in the scripted trace.
 - The interaction is scripted. Nothing in this run measures task accuracy, latency, retry rate, or dollar cost.
+- The handwritten code-mode functions are not standalone generated programs. They depend on predefined runtime helpers: the `IssueAPI` methods and the harness constants named above. The counted source does not include those definitions.
 - Token counts use `cl100k_base`. Claude and other model tokenizers will differ. Rankings on this fixture are about these strings; absolute counts are encoding-specific.
 - JSON is compact and key-sorted. A provider's real tool-call framing will add a small, roughly fixed overhead per message. That overhead is left out on purpose so the payload difference stays visible.
 - The search matcher is lexical and, on these queries, successful. A real discovery tool can miss the needed tool or return a much larger set. Those failures are not in the grid.

@@ -12,6 +12,7 @@ from harness import (
     PER_PAGE,
     REPO,
     IssueAPI,
+    Measurement,
     build_registry,
     code_mode_count,
     code_mode_group,
@@ -260,6 +261,55 @@ def test_unknown_repo_is_rejected():
     else:
         raise AssertionError("expected ValueError")
     assert OWNER == "acme"
+
+
+def test_results_markdown_matches_every_csv_figure():
+    """RESULTS.md must be the report rendered from the committed CSV rows.
+
+    The generated-at timestamp is the only line allowed to differ. Every other
+    number in the report, including the projected discovery baseline, is
+    checked against results/measurements.csv.
+    """
+    import csv
+    import re
+    from dataclasses import fields
+
+    from report import render
+
+    path = Path("results/measurements.csv")
+    measurements = []
+    string_fields = {"task", "approach", "discovered_names"}
+    with path.open() as handle:
+        for raw in csv.DictReader(handle):
+            values = {}
+            for field in fields(Measurement):
+                text = raw[field.name]
+                if field.name == "results_match":
+                    values[field.name] = text == "true"
+                elif field.name in string_fields:
+                    values[field.name] = text
+                else:
+                    values[field.name] = int(text)
+            measurements.append(Measurement(**values))
+    fresh = render(measurements)
+    saved = Path("RESULTS.md").read_text()
+    stamp = re.compile(r"Generated .*? by `python run_experiment.py`")
+    assert stamp.search(saved) and stamp.search(fresh)
+    assert stamp.sub("Generated TIMESTAMP by `python run_experiment.py`", saved) == stamp.sub(
+        "Generated TIMESTAMP by `python run_experiment.py`", fresh
+    )
+    # The projected baseline is a formula over CSV columns, not a stored approach.
+    from report import projected_discovery_accounted
+
+    for row in measurements:
+        if row.task == "group_old_issues" and row.approach == "dynamic_discovery":
+            projected = projected_discovery_accounted(row)
+            assert projected == (
+                row.accounted_tokens
+                - row.intermediate_data_tokens
+                + row.intermediate_tokens_needed_fields
+            )
+            assert f"{projected:,}" in saved
 
 
 def test_saved_csv_matches_a_fresh_grid():

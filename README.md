@@ -13,7 +13,7 @@ This repository measures that search-then-execute shape. It does not measure Ant
 
 Each row is one predefined trace over mock GitHub data. The tool order and the program text were written by hand. tiktoken then counts those strings. A matching result means the handwritten program, the paged tool trace, and `group_issues` agree. It does not mean a model produced the program or chose the calls.
 
-Nothing in `harness.py` evaluates a generated string. `code_mode_group` and `code_mode_count` are ordinary functions. Their source is counted, then the function is called directly.
+Nothing in `harness.py` evaluates a generated string. `code_mode_group` and `code_mode_count` are ordinary functions. Their source is counted, then the function is called directly. They are not standalone generated programs. `code_mode_group` calls `api.list_issues` and reads the harness constants `OWNER`, `REPO`, `PER_PAGE`, `AS_OF`, and `OLDER_THAN_DAYS`. `code_mode_count` calls `api.count_open_issues(OWNER, REPO)`. Those helpers are supplied by the runtime. Their definitions are not included in `script_tokens`.
 
 ## Architecture
 
@@ -77,6 +77,10 @@ Adding `script_tokens` or `intermediate_tokens_needed_fields` on top of `account
 
 The counted total leaves out reasoning tokens, retries, chat-template framing, cached-prompt discounts, and prices. It is not a provider bill.
 
+`accounted_tokens` counts each payload once. It is not cumulative input tokens across multiple model invocations. A multi-turn loop re-sends the registry and earlier pages on every later call. Those repeated prefixes are not added up here.
+
+`RESULTS.md` also reports a calculated dynamic-discovery baseline. It keeps every discovery component except the page payload, and substitutes `intermediate_tokens_needed_fields` for `intermediate_data_tokens`. That baseline is not a new trace. The comparison with code mode across the four issue counts, including where the lower total changes, is in that file.
+
 ## Reproduction
 
 Python 3.11 or newer. The published results were produced with Python 3.14.3 and tiktoken 0.14.0. `requirements.txt` pins that environment, including transitive packages.
@@ -93,7 +97,9 @@ python -m pytest
 
 ## Limitations
 
+- `accounted_tokens` counts each payload once, not the cumulative input of several model calls. Earlier pages and the registry would be re-sent on later turns in a real loop. This repository does not compute that sum.
 - The interaction is scripted. Accuracy, latency, retry rate, and dollar cost need a live model run, which this repository does not do.
+- The code-mode functions depend on predefined runtime helpers and constants. They are not standalone programs, and they were not produced by a model.
 - `cl100k_base` is not Claude's tokenizer, and it is not a price list. Absolute counts are encoding-specific.
 - Provider message framing is omitted. It would add a small per-message overhead on top of these payloads.
 - The search matcher succeeds on the two queries above. A real search can miss the tool or return a much larger set.
@@ -110,4 +116,5 @@ python -m pytest
 | `report.py` | Turns the rows into `RESULTS.md` |
 | `test_experiment.py` | Correctness, accounting, and the saved CSV |
 | `results/measurements.csv` | One row per cell |
-| `RESULTS.md` | Measured tables, methodology notes, and limits on what the numbers support |
+| `RESULTS.md` | Measured tables, the projected discovery baseline, and limits on what the numbers support |
+| `LICENSE` | MIT license |

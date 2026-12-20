@@ -63,6 +63,129 @@ def _table(headers: list[str], body: list[list[str]]) -> str:
     return "\n".join(lines)
 
 
+def projected_discovery_accounted(row) -> int:
+    """Discovery total with four-field pages substituted for full pages.
+
+    ``intermediate_data_tokens`` is in the prompt exactly once. Subtract it and
+    add ``intermediate_tokens_needed_fields``. Schema, discovery response,
+    tool-call arguments, and the grouped answer stay as measured.
+    """
+    if row.approach != "dynamic_discovery" or row.task != "group_old_issues":
+        raise ValueError("projected baseline is defined for the grouping discovery trace")
+    if row.prompt_tokens != (
+        row.schema_tokens + row.discovery_response_tokens + row.intermediate_data_tokens
+    ):
+        raise RuntimeError("discovery prompt no longer contains intermediate data exactly once")
+    return (
+        row.accounted_tokens
+        - row.intermediate_data_tokens
+        + row.intermediate_tokens_needed_fields
+    )
+
+
+def _projected_baseline_section(group: list) -> str:
+    table = []
+    code_lower = []
+    projected_lower = []
+    for n_issues in ISSUE_COUNTS:
+        projected_values = []
+        code_values = []
+        full_values = []
+        for n_tools in TOOL_COUNTS:
+            discovery = _pick(
+                group,
+                approach="dynamic_discovery",
+                n_tools=n_tools,
+                n_issues=n_issues,
+            )
+            code = _pick(group, approach="code_mode", n_tools=n_tools, n_issues=n_issues)
+            projected_values.append(projected_discovery_accounted(discovery))
+            code_values.append(code.accounted_tokens)
+            full_values.append(discovery.accounted_tokens)
+        if len(set(projected_values)) != 1 or len(set(code_values)) != 1 or len(set(full_values)) != 1:
+            raise RuntimeError("projected comparison changed with registry size")
+        projected = projected_values[0]
+        code_total = code_values[0]
+        table.append([_n(n_issues), _n(full_values[0]), _n(projected), _n(code_total)])
+        if code_total < projected:
+            code_lower.append(
+                f"{_n(n_issues)} issues: code mode {_n(code_total)}, "
+                f"projected discovery {_n(projected)} "
+                f"(code mode lower by {_tokens(projected - code_total)})"
+            )
+        elif projected < code_total:
+            projected_lower.append(
+                f"{_n(n_issues)} issues: projected discovery {_n(projected)}, "
+                f"code mode {_n(code_total)} "
+                f"(projected discovery lower by {_tokens(code_total - projected)})"
+            )
+        else:
+            code_lower.append(f"{_n(n_issues)} issues: both totals are {_n(code_total)}")
+    # Mechanism uses the smallest and largest datasets, which are fixed grid points.
+    small_discovery = _pick(group, approach="dynamic_discovery", n_tools=10, n_issues=10)
+    small_code = _pick(group, approach="code_mode", n_tools=10, n_issues=10)
+    large_discovery = _pick(group, approach="dynamic_discovery", n_tools=10, n_issues=1000)
+    large_code = _pick(group, approach="code_mode", n_tools=10, n_issues=1000)
+    return "\n".join(
+        [
+            "## Projected discovery baseline",
+            "",
+            (
+                "This baseline is calculated from the dynamic-discovery grouping rows. "
+                "It is not a fourth trace and it is not in `results/measurements.csv` as its own approach. "
+                "Full-page `intermediate_data_tokens` are replaced with `intermediate_tokens_needed_fields`. "
+                "Schema tokens, the discovery response, the search call, the list-call arguments, "
+                "and the grouped answer stay at their measured values."
+            ),
+            "",
+            (
+                "`projected = accounted_tokens - intermediate_data_tokens + intermediate_tokens_needed_fields`. "
+                "The substitution is valid because the full pages occur once, in the prompt."
+            ),
+            "",
+            (
+                "For each issue count the projected total is the same at every registry size in the grid. "
+                "Code mode's grouping total is also the same at every registry size. "
+                "The comparison below is therefore one number per dataset size."
+            ),
+            "",
+            _table(
+                [
+                    "Issues",
+                    "Discovery, full pages",
+                    "Discovery, projected fields",
+                    "Code mode",
+                ],
+                table,
+            ),
+            "",
+            "Projected discovery lower than code mode:",
+            "",
+            "\n".join(f"- {item}" for item in projected_lower)
+            if projected_lower
+            else "None.",
+            "",
+            "Code mode lower than projected discovery:",
+            "",
+            "\n".join(f"- {item}" for item in code_lower) if code_lower else "None.",
+            "",
+            (
+                f"At 10 issues the four-field pages are {_tokens(small_discovery.intermediate_tokens_needed_fields)} "
+                f"and the grouped answer is {_tokens(small_code.final_result_tokens)}. "
+                f"The execute call is {_tokens(small_code.execute_call_tokens)} at every issue count. "
+                f"At 1,000 issues the four-field pages are {_tokens(large_discovery.intermediate_tokens_needed_fields)} "
+                f"and the grouped answer is {_tokens(large_code.final_result_tokens)}, against that same execute call."
+            ),
+            "",
+            (
+                "Projected discovery still sends every open issue, reduced to four fields. "
+                "Code mode sends the grouped answer and the fixed execute call. "
+                "The ranking between those two totals is the comparison above; it is not assumed."
+            ),
+        ]
+    )
+
+
 def _delta(new: int, baseline: int) -> str:
     if baseline == 0:
         raise RuntimeError("baseline token count is zero")
@@ -431,7 +554,10 @@ def render(rows: list) -> str:
             "Predefined generation tokens are strings the trace assumes the model writes "
             "(tool-call JSON, and the grouping answer when the model has to compose it). "
             "This is not a provider bill. It leaves out reasoning tokens, retries, "
-            "chat-template framing, cached-prefix discounts, and prices."
+            "chat-template framing, cached-prefix discounts, and prices. "
+            "`accounted_tokens` counts each payload once. It is not the cumulative input "
+            "of a multi-turn loop that re-sends the growing context on later calls. "
+            "That distinction is stated again under Limitations."
         ),
         "",
         (
@@ -672,6 +798,8 @@ def render(rows: list) -> str:
             "None. On this grouping grid, dynamic discovery's accounted total is below traditional in every cell.",
         ),
         "",
+        _projected_baseline_section(group),
+        "",
         "## Single-tool task",
         "",
         (
@@ -722,8 +850,13 @@ def render(rows: list) -> str:
         "```",
         "",
         (
-            "This source is one handwritten function. It is evidence of how large this program is, "
-            "not evidence of what a model would emit. A shorter or longer completion would move "
+            "This is one handwritten function, not a standalone program a model generated. "
+            "The counted source calls `api.list_issues` and reads the harness names "
+            "`OWNER`, `REPO`, `PER_PAGE`, `AS_OF`, and `OLDER_THAN_DAYS`. "
+            "The count-task function calls `api.count_open_issues(OWNER, REPO)`. "
+            "Those helpers and constants are supplied by the runtime. Their definitions are not in the counted source. "
+            "The token count is the size of this function, not the size of a self-contained script. "
+            "It is also not evidence of what a model would emit. A shorter or longer completion would move "
             "`execute_call_tokens` by the size of that difference."
         ),
         "",
@@ -765,7 +898,7 @@ def render(rows: list) -> str:
         ),
         "",
         (
-            "4. On the grouping task, code mode has the lowest accounted total in every cell. "
+            "4. Among the three measured traces, code mode has the lowest grouping total in every cell. "
             "On the count task, dynamic discovery is lower than code mode by the same 99 tokens at every registry size, "
             "because there is no page payload for the execute call to remove. "
             "Traditional is still higher than both inside the requested grid, since 10 tool schemas are already 821 tokens. "
@@ -781,7 +914,9 @@ def render(rows: list) -> str:
         "",
         "## Limitations",
         "",
+        "- `accounted_tokens` counts each payload once. It is not cumulative input tokens across multiple model invocations. In a real loop the registry and earlier pages remain in the context and are sent again on every later call. A trace with schema tokens S and successive page sizes p1, p2, ... would then send about S on the first call, S+p1 on the next, S+p1+p2 after that, and so on. This repository does not add those repeated prefixes. The published total is the sum of the distinct payloads in the scripted trace.",
         "- The interaction is scripted. Nothing in this run measures task accuracy, latency, retry rate, or dollar cost.",
+        "- The handwritten code-mode functions are not standalone generated programs. They depend on predefined runtime helpers: the `IssueAPI` methods and the harness constants named above. The counted source does not include those definitions.",
         "- Token counts use `cl100k_base`. Claude and other model tokenizers will differ. Rankings on this fixture are about these strings; absolute counts are encoding-specific.",
         "- JSON is compact and key-sorted. A provider's real tool-call framing will add a small, roughly fixed overhead per message. That overhead is left out on purpose so the payload difference stays visible.",
         "- The search matcher is lexical and, on these queries, successful. A real discovery tool can miss the needed tool or return a much larger set. Those failures are not in the grid.",
