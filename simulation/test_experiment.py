@@ -276,7 +276,7 @@ def test_results_markdown_matches_every_csv_figure():
 
     from report import render
 
-    path = Path("results/measurements.csv")
+    path = Path(__file__).resolve().parent / "results" / "measurements.csv"
     measurements = []
     string_fields = {"task", "approach", "discovered_names"}
     with path.open() as handle:
@@ -292,7 +292,7 @@ def test_results_markdown_matches_every_csv_figure():
                     values[field.name] = int(text)
             measurements.append(Measurement(**values))
     fresh = render(measurements)
-    saved = Path("RESULTS.md").read_text()
+    saved = (Path(__file__).resolve().parent / "RESULTS.md").read_text()
     stamp = re.compile(r"Generated .*? by `python run_experiment.py`")
     assert stamp.search(saved) and stamp.search(fresh)
     assert stamp.sub("Generated TIMESTAMP by `python run_experiment.py`", saved) == stamp.sub(
@@ -313,7 +313,7 @@ def test_results_markdown_matches_every_csv_figure():
 
 
 def test_saved_csv_matches_a_fresh_grid():
-    path = Path("results/measurements.csv")
+    path = Path(__file__).resolve().parent / "results" / "measurements.csv"
     assert path.exists(), "run python run_experiment.py before the suite"
     saved_lines = path.read_text().strip().splitlines()
     fresh = list(iter_measurements())

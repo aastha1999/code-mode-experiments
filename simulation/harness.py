@@ -13,35 +13,33 @@ experimental outcomes.
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 from inspect import getsource
+from pathlib import Path
 from typing import Any
 
 import tiktoken
 
-ENCODING_NAME = "cl100k_base"
-ENCODER = tiktoken.get_encoding(ENCODING_NAME)
+_HERE = Path(__file__).resolve().parent
+_REPO = _HERE if (_HERE / "common").is_dir() else _HERE.parent
+if str(_REPO) not in sys.path:
+    sys.path.insert(0, str(_REPO))
 
-# Frozen so a rerun tomorrow counts the same strings.
-AS_OF = date(2026, 12, 20)
-OLDER_THAN_DAYS = 30
-OWNER = "acme"
-REPO = "widgets"
-PER_PAGE = 100
-
-# Realistic list-issue payloads include a body. Kept identical for every
-# issue so token growth comes from record count, not from random text.
-BODY = (
-    "Synthetic issue body used for token measurement. "
-    "The reporter sees an intermittent failure when loading the dashboard. "
-    "Retrying sometimes succeeds. Logs mention a timeout talking to the billing service. "
-    "The assignee should confirm whether this still reproduces after the last deploy. "
-    "No customer data is included in this fixture."
+from common.api import IssueAPI
+from common.dataset import AS_OF, BODY, OLDER_THAN_DAYS, OWNER, PER_PAGE, REPO, make_issues
+from common.reference import count_result, dataset_stats, group_issues
+from common.registry import (
+    COUNT_QUERY,
+    GITHUB_TOOLS,
+    GROUP_QUERY,
+    build_registry,
+    search_tools,
 )
 
-GROUP_QUERY = "list issue"
-COUNT_QUERY = "count open issue"
+ENCODING_NAME = "cl100k_base"
+ENCODER = tiktoken.get_encoding(ENCODING_NAME)
 
 TOOL_COUNTS = (10, 50, 100, 500, 1000)
 ISSUE_COUNTS = (10, 100, 500, 1000)
@@ -59,73 +57,6 @@ def count_text(text: str) -> int:
 
 def count_obj(obj: Any) -> int:
     return count_text(dumps(obj))
-
-
-def is_older_than_cutoff(created_at: str) -> bool:
-    """True when the issue age is strictly greater than 30 days."""
-    created = date.fromisoformat(created_at)
-    return (AS_OF - created).days > OLDER_THAN_DAYS
-
-
-def group_issues(issues: list[dict]) -> dict:
-    """Open issues older than 30 days, grouped by assignee.
-
-    Null assignees are reported as the string ``unassigned``. Groups are
-    ordered alphabetically, with unassigned last. This is the task output
-    every approach must match.
-    """
-    buckets: dict[str, list[int]] = {}
-    for issue in issues:
-        if issue["state"] != "open":
-            continue
-        if not is_older_than_cutoff(issue["created_at"]):
-            continue
-        key = issue["assignee"] or "unassigned"
-        buckets.setdefault(key, []).append(issue["number"])
-    groups = [
-        {"assignee": name, "count": len(numbers), "issue_numbers": sorted(numbers)}
-        for name, numbers in buckets.items()
-    ]
-    groups.sort(key=lambda group: (group["assignee"] == "unassigned", group["assignee"]))
-    return {
-        "as_of": AS_OF.isoformat(),
-        "older_than_days": OLDER_THAN_DAYS,
-        "repo": f"{OWNER}/{REPO}",
-        "groups": groups,
-    }
-
-
-def count_result(open_count: int) -> dict:
-    return {"open_count": open_count, "repo": f"{OWNER}/{REPO}"}
-
-
-class IssueAPI:
-    """In-process stand-in for the GitHub endpoints the traces call."""
-
-    def __init__(self, issues: list[dict], per_page: int = PER_PAGE):
-        self.issues = issues
-        self.per_page = per_page
-
-    def list_issues(
-        self,
-        owner: str,
-        repo: str,
-        state: str,
-        page: int = 1,
-        per_page: int | None = None,
-    ) -> list[dict]:
-        if owner != OWNER or repo != REPO:
-            raise ValueError(f"unknown repo {owner}/{repo}")
-        size = self.per_page if per_page is None else per_page
-        matched = [issue for issue in self.issues if state == "all" or issue["state"] == state]
-        start = (page - 1) * size
-        return matched[start : start + size]
-
-    def count_open_issues(self, owner: str, repo: str) -> dict:
-        if owner != OWNER or repo != REPO:
-            raise ValueError(f"unknown repo {owner}/{repo}")
-        open_count = sum(1 for issue in self.issues if issue["state"] == "open")
-        return count_result(open_count)
 
 
 def code_mode_group(api: IssueAPI) -> dict:
@@ -165,52 +96,6 @@ def code_mode_count(api: IssueAPI) -> dict:
     return api.count_open_issues(OWNER, REPO)
 
 
-def make_issues(n: int) -> list[dict]:
-    """Build ``n`` issues with a fixed mix of age, state, and assignee.
-
-    Index rules, with issue numbers starting at 1:
-    - number % 3 == 0: 10 days old (kept out of the grouped result)
-    - number % 3 == 1: 31 days old (eligible)
-    - number % 3 == 2: exactly 30 days old (kept out; age is not *greater* than 30)
-    - number % 5 == 0: closed (kept out even if old)
-    - assignee cycles through alice, bob, carol, and null
-    """
-    if n < 1:
-        raise ValueError("n must be positive")
-    assignees = ("alice", "bob", "carol", None)
-    ages = {0: 10, 1: 31, 2: 30}
-    issues = []
-    for number in range(1, n + 1):
-        created = AS_OF - timedelta(days=ages[number % 3])
-        issues.append(
-            {
-                "number": number,
-                "title": f"Issue {number}: synthetic defect in module {number % 17}",
-                "state": "closed" if number % 5 == 0 else "open",
-                "created_at": created.isoformat(),
-                "assignee": assignees[(number - 1) % 4],
-                "labels": ["bug"] if number % 2 == 0 else ["enhancement"],
-                "body": BODY,
-            }
-        )
-    return issues
-
-
-def dataset_stats(issues: list[dict]) -> dict[str, int]:
-    open_issues = [issue for issue in issues if issue["state"] == "open"]
-    selected = [
-        issue
-        for issue in open_issues
-        if is_older_than_cutoff(issue["created_at"])
-    ]
-    return {
-        "n_issues": len(issues),
-        "n_open": len(open_issues),
-        "n_closed": len(issues) - len(open_issues),
-        "n_selected": len(selected),
-    }
-
-
 SEARCH_TOOL = {
     "name": "search_tools",
     "description": (
@@ -248,138 +133,6 @@ EXECUTE_TOOL = {
         "required": ["code"],
     },
 }
-
-GITHUB_TOOLS = [
-    {
-        "name": "github_list_issues",
-        "description": (
-            "List issues in a GitHub repository. Filter by state. "
-            "Results are paginated and include title, state, created_at, assignee, labels, and body."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "owner": {"type": "string", "description": "Repository owner."},
-                "repo": {"type": "string", "description": "Repository name."},
-                "state": {
-                    "type": "string",
-                    "enum": ["open", "closed", "all"],
-                    "description": "Issue state filter.",
-                },
-                "page": {"type": "integer", "description": "1-based page number."},
-                "per_page": {"type": "integer", "description": "Page size. Maximum 100."},
-            },
-            "required": ["owner", "repo", "state"],
-        },
-    },
-    {
-        "name": "github_get_issue",
-        "description": "Fetch a single GitHub issue by its number, including assignee and body.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "owner": {"type": "string", "description": "Repository owner."},
-                "repo": {"type": "string", "description": "Repository name."},
-                "number": {"type": "integer", "description": "Issue number."},
-            },
-            "required": ["owner", "repo", "number"],
-        },
-    },
-    {
-        "name": "github_list_comments",
-        "description": "List comments posted on a GitHub issue.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "owner": {"type": "string", "description": "Repository owner."},
-                "repo": {"type": "string", "description": "Repository name."},
-                "number": {"type": "integer", "description": "Issue number."},
-            },
-            "required": ["owner", "repo", "number"],
-        },
-    },
-    {
-        "name": "github_count_open_issues",
-        "description": "Count open GitHub issues in a repository and return that count.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "owner": {"type": "string", "description": "Repository owner."},
-                "repo": {"type": "string", "description": "Repository name."},
-            },
-            "required": ["owner", "repo"],
-        },
-    },
-]
-
-
-def filler_tool(index: int) -> dict:
-    """Unrelated tools used only to grow the registry.
-
-    Descriptions avoid the search terms used by the two tasks so a larger
-    registry does not accidentally return more matches.
-    """
-    domains = (
-        "billing",
-        "calendar",
-        "dns",
-        "mailbox",
-        "crm",
-        "storage",
-        "chat",
-        "monitor",
-        "deploy",
-        "payroll",
-    )
-    domain = domains[index % len(domains)]
-    return {
-        "name": f"{domain}_operation_{index:04d}",
-        "description": (
-            f"Run {domain} operation {index} for record type R{index % 11}. "
-            "Returns the status and the record identifier."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "record_id": {
-                    "type": "string",
-                    "description": f"Identifier of the {domain} record.",
-                },
-                "mode": {
-                    "type": "string",
-                    "enum": ["read", "write"],
-                    "description": "Whether to read or update the record.",
-                },
-            },
-            "required": ["record_id"],
-        },
-    }
-
-
-def build_registry(n_tools: int) -> list[dict]:
-    """Return the first ``n_tools`` entries of one fixed registry.
-
-    The smaller registry is a prefix of the larger registry.
-    ``build_registry(10) == build_registry(1000)[:10]``.
-    """
-    if n_tools < len(GITHUB_TOOLS):
-        raise ValueError(f"n_tools must be at least {len(GITHUB_TOOLS)}")
-    tools = list(GITHUB_TOOLS)
-    for index in range(len(GITHUB_TOOLS), n_tools):
-        tools.append(filler_tool(index))
-    return tools
-
-
-def search_tools(tools: list[dict], query: str) -> list[dict]:
-    """Lexical AND search. This is a fixture, not a claim about retrieval quality."""
-    terms = [term.lower() for term in query.split() if term]
-    hits = []
-    for tool in tools:
-        haystack = f"{tool['name']} {tool['description']}".lower()
-        if all(term in haystack for term in terms):
-            hits.append(tool)
-    return hits
-
 
 def needed_fields(issue: dict) -> dict:
     """Fields required to filter by age and group by assignee."""
